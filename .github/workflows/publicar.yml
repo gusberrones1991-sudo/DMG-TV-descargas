@@ -1,0 +1,26 @@
+name: Publicar APK
+
+on:
+  push:
+    paths: ['parts/**', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir partes y comprobar
+        run: |
+          cat parts/DMG-TV.apk.part* > DMG-TV.apk
+          ls -la DMG-TV.apk
+          echo "87107f736a4e0114266ac18b22cb4a694758ff86e97a42ac3d9c6243c65f9171  DMG-TV.apk" | sha256sum -c -
+      - name: Publicar descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v0.3.0 -y --cleanup-tag || true
+          gh release create v0.3.0 DMG-TV.apk --title "DMG TV 0.3.0" --notes "APK de DMG TV 0.3.0 (195 canales) para celular, tablet, Android TV y Fire TV." --latest
